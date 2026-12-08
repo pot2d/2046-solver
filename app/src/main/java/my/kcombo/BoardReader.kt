@@ -12,7 +12,7 @@ class BoardReader(ctx: Context) {
 
     init {
         val sheet = ctx.assets.open("templates.png").use { BitmapFactory.decodeStream(it) }
-        tpl = Array(10) { i ->
+        tpl = Array(11) { i ->
             val a = IntArray(24 * 24)
             sheet.getPixels(a, 0, 24, i * 24, 0, 24, 24)
             IntArray(24 * 24 * 3) { q ->
@@ -91,7 +91,7 @@ class BoardReader(ctx: Context) {
             if (Math.abs(mr - 196) + Math.abs(mg - 45) + Math.abs(mb - 46) < 40) { grid[r * 4 + c] = 0; continue }
             var best = Double.MAX_VALUE
             var bi = -1
-            for (t in 0..9) {
+            for (t in 0..10) {
                 var d = 0.0
                 val tp = tpl[t]
                 for (q in 0 until 1728) { val e = (s[q] - tp[q]).toDouble(); d += e * e }

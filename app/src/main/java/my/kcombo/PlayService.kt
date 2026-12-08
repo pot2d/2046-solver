@@ -129,7 +129,6 @@ val res = if (bmp != null) {
             last = null
             noBoard++
             status = "Papan tak jumpa. Buka game K-Combo."
-            if (noBoard > 150) { status = "Papan tak jumpa terlalu lama. Berhenti."; stopSelf() }
             return
         }
         noBoard = 0
@@ -150,14 +149,14 @@ val res = if (bmp != null) {
 
         val a = acted
         if (a != null && a.contentEquals(g)) { banned.add(actedDir); fails++ } else { banned.clear(); fails = 0 }
-        if (fails > 12) { status = "Swipe tak berfungsi. Semak Accessibility."; stopSelf(); return }
+       if (fails > 12) { status = "Swipe tak berfungsi atau ada popup. Tutup popup jika ada."; fails = 0; acted = null; banned.clear(); actedAt = System.currentTimeMillis() + 3000; return }
 
         var mi = 0
         for (i in 1..15) if (g[i] > g[mi]) mi = i
         when (mi) { 0 -> Solver.setCorner(0); 3 -> Solver.setCorner(1); 12 -> Solver.setCorner(2); 15 -> Solver.setCorner(3) }
 
         val all = Solver.ranked(g)
-        if (all.isEmpty()) { status = "Tiada langkah lagi. Game tamat."; stopSelf(); return }
+        if (all.isEmpty()) { status = "Tiada langkah lagi. Mulakan game baharu, app akan sambung."; return }
         val ranked = all.filter { it !in banned }
         if (ranked.isEmpty()) { banned.clear(); return }
         val sv = SwipeService.instance

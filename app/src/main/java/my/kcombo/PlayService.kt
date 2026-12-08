@@ -36,6 +36,7 @@ class PlayService : Service() {
     private var ir: ImageReader? = null
     private var br: BoardReader? = null
     private var last: IntArray? = null
+    private var lastRes: BoardReader.Result? = null
     private var acted: IntArray? = null
     private var actedDir = -1
     private var actedAt = 0L
@@ -118,8 +119,12 @@ class PlayService : Service() {
     }
 
     private fun step() {
-        val bmp = grab() ?: return
-        val res = try { br!!.read(bmp) } finally { bmp.recycle() }
+      val bmp = grab()
+val res = if (bmp != null) {
+    val r = try { br!!.read(bmp) } finally { bmp.recycle() }
+    lastRes = r
+    r
+} else lastRes ?: return
         if (res == null) {
             last = null
             noBoard++
@@ -134,8 +139,8 @@ class PlayService : Service() {
             stable = 0
             last = null
             status = "Menunggu animasi..."
-            if (unknownTicks < 15) return
-            g = IntArray(16) { if (res.grid[it] < 0) 10 else res.grid[it] }
+            if (unknownTicks < 10) return
+            g = IntArray(16) { if (res.grid[it] < 0) 11 else res.grid[it] }
         } else unknownTicks = 0
         status = "Papan: " + g.toList().chunked(4).joinToString(" / ") { it.joinToString(",") }
         val l = last
